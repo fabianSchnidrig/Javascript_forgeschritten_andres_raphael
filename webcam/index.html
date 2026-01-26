@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webcam</title>
+</head>
+
+<body>
+    <video id="webcam"></video>
+    <script>
+
+        async function setup() {
+    const videoElem = document.querySelector('#webcam')
+
+        console.log(videoElem);
+
+        videoElem.srcObject = await navigator.mediaDevices.getUserMedia({
+            video: {
+                width: 500,
+                height: 500
+            }
+        })
+
+        videoElem.onloadedmetadata = () => {
+            videoElem.play();
+        }
+    }
+        
+        setup();
+    </script>
+</body>
+
+</html>

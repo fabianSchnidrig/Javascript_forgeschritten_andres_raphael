@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Requests & Höhe</title>
+</head>
+<body>
+    <input type="text" id="search" placeholder="Ort suchen (z.B. Visp)...">
+    <button id="searchBtn" onclick="searchLocation()">Suche</button>
+    
+    <button onclick="getClientElevation()" style="background-color: #f0f0f0;">📍 Meine Höhe abfragen</button>
+    
+    <br><br>
+    <div id="results"></div>
+
+    <script>
+        const resultsDiv = document.querySelector('#results');
+
+        // Aufgabe 7: Höhe über Meer ermitteln
+        const getClientElevation = () => {
+            if (navigator.geolocation) {
+                resultsDiv.innerHTML = "Standort wird ermittelt...";
+                navigator.geolocation.getCurrentPosition(async (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    // REST API Abfrage für die Höhe
+                    const url = `https://api3.geo.admin.ch/rest/services/height?lon=${lon}&lat=${lat}`;
+
+                    try {
+                        const response = await fetch(url);
+                        const data = await response.json();
+                        resultsDiv.innerHTML = `<h3>Deine Höhe: ${data.height} müM</h3><p>Koordinaten: ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>`;
+                    } catch (error) {
+                        resultsDiv.innerHTML = "Fehler bei der Höhenabfrage.";
+                    }
+                });
+            } else {
+                alert("Geolocation wird nicht unterstützt.");
+            }
+        };
+
+        // Suche mit Fehlerprüfung (verhindert 'undefined' Error)
+        const searchLocation = async () => {
+            const textInput = document.querySelector('#search');
+            const location = textInput.value;
+            
+            if (!location) return;
+
+            const response = await fetch(`https://api3.geo.admin.ch/rest/services/ech/SearchServer?searchText=${location}&type=locations&limit=5`);
+            const json = await response.json();
+
+            resultsDiv.innerHTML = "";
+
+            // Wichtig: Prüfen, ob 'results' existiert
+            if (json.results && Array.isArray(json.results)) {
+                for (const entry of json.results) {
+                    resultsDiv.innerHTML += `• ${entry.attrs.label} <br>`;
+                }
+            } else {
+                resultsDiv.innerHTML = "Keine Ergebnisse gefunden.";
+            }
+        };
+    </script>
+</body>
+</html>
